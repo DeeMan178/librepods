@@ -1,0 +1,97 @@
+name: Build APK
+
+# Сборка ставится в один клик:
+#   1) Actions -> Build APK -> Run workflow
+#   2) Или просто пуш в любую ветку (кроме main).
+# Готовые файлы появятся в разделе Artifacts у прогона.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Ветка или SHA для сборки
+        required: false
+        default: ''
+  push:
+    branches:
+      - '**'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'linux/**'
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: FOSS APK (debug + release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Install NDK
+        run: |
+          # Если пакета нет в репозитории, AGP поставит NDK сам при сборке.
+          sdkmanager "ndk;30.0.14904198" || echo "::warning::NDK не установлен через sdkmanager, используется автоустановка AGP"
+
+      - name: Check translations
+        run: python3 scripts/check_translations.py
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleFossDebug --no-daemon --stacktrace
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleFossRelease --no-daemon --stacktrace
+
+      - name: Verify Russian locale is packaged
+        run: |
+          set -e
+          APK=$(find android/app/build/outputs/apk/foss/debug -name '*.apk' | head -1)
+          echo "APK: $APK"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          "$AAPT2" dump resources "$APK" | grep -q 'values-ru' \
+            && echo "OK: русская локаль (values-ru) внутри APK" \
+            || { echo "::error::values-ru отсутствует в APK"; exit 1; }
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          find android/app/build/outputs/apk/foss/debug -name '*.apk' -exec cp {} "dist/LibrePods-FOSS-debug.apk" \;
+          find android/app/build/outputs/apk/foss/release -name '*.apk' -exec cp {} "dist/LibrePods-FOSS-release-unsigned.apk" \;
+          ls -la dist
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibrePods-APK
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
