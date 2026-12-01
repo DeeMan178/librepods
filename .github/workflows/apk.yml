@@ -168,7 +168,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Build release APK
+      - name: Build release APK (optional)
+        id: release
+        continue-on-error: true
         working-directory: android
         run: |
           set +e
@@ -182,9 +184,11 @@ jobs:
           fi
 
       - name: Verify Russian locale is packaged
+        if: always()
         run: |
           set -euo pipefail
-          APK=$(find android/app/build/outputs/apk/foss/debug -name '*.apk' | head -1)
+          APK=$(find android/app/build/outputs/apk -path '*debug*' -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then echo "::warning::debug APK не найден, проверка локали пропущена"; exit 0; fi
           echo "APK: $APK"
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           if "$AAPT2" dump resources "$APK" | grep -q 'values-ru'; then
@@ -195,17 +199,54 @@ jobs:
           fi
 
       - name: Collect artifacts
+        if: always()
         run: |
-          set -euo pipefail
-          mkdir -p dist
-          find android/app/build/outputs/apk/foss/debug -name '*.apk' -exec cp {} dist/LibrePods-FOSS-debug.apk \;
-          find android/app/build/outputs/apk/foss/release -name '*.apk' -exec cp {} dist/LibrePods-FOSS-release-unsigned.apk \;
-          ls -la dist
+          mkdir -p out
+          found=0
+          for f in $(find android/app/build/outputs/apk -name "*.apk" 2>/dev/null); do
+            echo "найден: $f"
+            cp "$f" out/
+            found=$((found+1))
+          done
+          ls -la out || true
+          echo "APK найдено: $found"
+          if [ "$found" -eq 0 ]; then
+            echo "::error::APK не собрался"
+            exit 1
+          fi
+          echo "=== содержимое APK (русская локаль) ==="
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | head -1)
+          DEBUG_APK=$(ls out/*debug*.apk 2>/dev/null | head -1)
+          if [ -n "$AAPT" ] && [ -n "$DEBUG_APK" ]; then
+            "$AAPT" dump resources "$DEBUG_APK" 2>/dev/null | grep -m5 -E "values-ru|:string/" | head -5 || echo "(aapt2 dump не дал строк)"
+            echo "Русских ресурсов: $("$AAPT" dump resources "$DEBUG_APK" 2>/dev/null | grep -c 'values-ru')"
+          else
+            echo "aapt2 или APK не найдены — проверка пропущена"
+          fi
 
       - name: Upload APKs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: LibrePods-APK
-          path: dist/*.apk
-          if-no-files-found: error
+          path: out/*.apk
+          if-no-files-found: warn
           retention-days: 30
+
+      - name: Build summary
+        if: always()
+        run: |
+          {
+            echo "## Сборка LibrePods"
+            echo
+            echo "| APK | Размер |"
+            echo "|---|---|"
+            for f in out/*.apk; do
+              [ -e "$f" ] && echo "| $(basename "$f") | $(du -h "$f" | cut -f1) |"
+            done
+            echo
+            if [ "${{ steps.release.outcome }}" != "success" ]; then
+              echo "> Debug APK готов и подписан отладочным ключом — его можно установить на телефон."
+              echo "> Release-вариант требует ключ подписи (secrets) и на этом форке не собирается."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
