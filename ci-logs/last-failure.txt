@@ -1,1 +1,6 @@
-no gradle-error.txt; see earlier step output
+gradle failure on 20e98fee8b4e6da03c07c8cad48cd3d8c9ac4a69
+===== gradle-error.txt =====
+(нет файла)
+
+===== tail gradle-full.log =====
+(нет файла)
