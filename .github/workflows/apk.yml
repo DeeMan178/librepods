@@ -89,11 +89,24 @@ jobs:
           ./gradlew assembleFossDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            # первая строка с ошибкой -> в аннотацию, чтобы причина была видна без логов
-            err=$(grep -m1 -E '^\* What went wrong|^e: |error:|Could not|FAILURE' /tmp/gradle.log | cut -c1-350)
-            echo "::error::Gradle: ${err:-exit $status}"
+            grep -n -E 'What went wrong|error:|e: |Could not (resolve|find|determine)|FAILED|Caused by' /tmp/gradle.log | tail -40 > gradle-error.txt || true
+            echo "=== причина ==="
+            cat gradle-error.txt
+            echo "=== последние строки ==="
+            tail -40 /tmp/gradle.log
             exit "$status"
           fi
+
+      - name: Save Gradle diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-log
+          path: |
+            /tmp/gradle.log
+            android/gradle-error.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build release APK
         working-directory: android
