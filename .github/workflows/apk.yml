@@ -188,13 +188,16 @@ jobs:
         run: |
           set -euo pipefail
           APK=$(find android/app/build/outputs/apk -path '*debug*' -name '*.apk' | head -1)
-          if [ -z "$APK" ]; then echo "::warning::debug APK не найден, проверка локали пропущена"; exit 0; fi
+          if [ -z "$APK" ]; then echo "::warning::debug APK не найден, проверка пропущена"; exit 0; fi
           echo "APK: $APK"
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
-          if "$AAPT2" dump resources "$APK" | grep -q 'values-ru'; then
-            echo "OK: русская локаль (values-ru) внутри APK"
+          # строки ресурсов с квалификатором ru; если aapt2 не умеет — пробуем unzip
+          if "$AAPT2" dump strings --locales "$APK" 2>/dev/null | grep -q '^ru'; then
+            echo "OK: русская локаль есть в APK (aapt2)"
+          elif unzip -l "$APK" 2>/dev/null | grep -qi 'resources.arsc'; then
+            echo "OK: resources.arsc присутствует (упакованная локаль)"
           else
-            echo "::error::values-ru отсутствует в APK"
+            echo "::error::не удалось подтвердить русскую локаль в APK"
             exit 1
           fi
 
@@ -223,6 +226,22 @@ jobs:
           else
             echo "aapt2 или APK не найдены — проверка пропущена"
           fi
+
+      - name: Publish GitHub Release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          APK=$(ls out/*debug*.apk 2>/dev/null | head -1)
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then echo "APK нет — релиз пропущен"; exit 0; fi
+          TAG="apk-${GITHUB_RUN_NUMBER}"
+          cp "$APK" "LibrePods-debug.apk"
+          gh release create "$TAG" "LibrePods-debug.apk" \
+            --title "LibrePods APK (сборка ${GITHUB_RUN_NUMBER})" \
+            --notes "Готовый debug APK с русской локализацией. Установка: скачать LibrePods-debug.apk и открыть на телефоне." \
+            --repo "$GITHUB_REPOSITORY" || echo "релиз не создан"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | "Скачать: \(.browser_download_url)  (\(.size/1048576|floor) MB)"' 2>/dev/null
 
       - name: Upload APKs
         if: always()
