@@ -84,7 +84,16 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleFossDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleFossDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # первая строка с ошибкой -> в аннотацию, чтобы причина была видна без логов
+            err=$(grep -m1 -E '^\* What went wrong|^e: |error:|Could not|FAILURE' /tmp/gradle.log | cut -c1-350)
+            echo "::error::Gradle: ${err:-exit $status}"
+            exit "$status"
+          fi
 
       - name: Build release APK
         working-directory: android
