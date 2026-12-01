@@ -614,7 +614,7 @@ fun NewControlCenterDialogContent(
         } else {
             Spacer(modifier = Modifier.weight(1f))
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.loading), color = textColor),
+                Text(stringResource(R.string.loading), color = textColor)
             }
             Spacer(modifier = Modifier.weight(1f))
         }
