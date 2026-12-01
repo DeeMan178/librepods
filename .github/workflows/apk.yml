@@ -84,16 +84,30 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
           ./gradlew assembleFossDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             grep -n -E 'What went wrong|error:|e: |Could not (resolve|find|determine)|FAILED|Caused by' /tmp/gradle.log | tail -40 > gradle-error.txt || true
+            echo "=== причина (base64) ==="
+            base64 -w0 gradle-error.txt || true
+            echo
             echo "=== причина ==="
             cat gradle-error.txt
             echo "=== последние строки ==="
             tail -40 /tmp/gradle.log
+            # публичная ссылка на диагностику (видна без просмотра логов)
+            DESC=$(head -c 120 gradle-error.txt | tr '\n' ' ' | sed 's/"/\x27/g')
+            if [ -n "${GITHUB_TOKEN:-}" ]; then
+              curl -sS -X POST \
+                -H "Authorization: Bearer $GITHUB_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+                -d "{\"state\":\"failure\",\"context\":\"gradle-error\",\"description\":\"${DESC:-see build log}\"}" > /dev/null || true
+            fi
             exit "$status"
           fi
 
