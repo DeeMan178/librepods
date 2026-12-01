@@ -85,30 +85,24 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN_FOR_STATUS || secrets.GITHUB_TOKEN }}
         run: |
-          set -o pipefail
-          ./gradlew assembleFossDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
-          status=${PIPESTATUS[0]}
+          set +e
+          ./gradlew assembleFossDebug --no-daemon --stacktrace > "$RUNNER_TEMP/gradle.log" 2>&1
+          status=$?
+          tail -n 80 "$RUNNER_TEMP/gradle.log"
           if [ "$status" -ne 0 ]; then
-            OUT="$GITHUB_WORKSPACE/gradle-error.txt"
-            { echo "exit=$status"; grep -n -E 'What went wrong|error:|e: |Could not (resolve|find|determine)|FAILED|Caused by|Unsupported|No matching' /tmp/gradle.log | tail -60; } > "$OUT" || true
-            cp /tmp/gradle.log "$GITHUB_WORKSPACE/gradle-full.log" || true
-            echo "=== причина (base64) ==="
-            base64 -w0 "$OUT" || true
-            echo
+            cp "$RUNNER_TEMP/gradle.log" "$GITHUB_WORKSPACE/gradle-full.log"
+            { echo "exit=$status"; grep -nE 'What went wrong|error:|^e: |Could not |FAILED|Caused by|Unsupported|No matching|requires ' "$RUNNER_TEMP/gradle.log" | tail -80; } > "$GITHUB_WORKSPACE/gradle-error.txt"
             echo "=== причина ==="
-            cat "$OUT"
-            echo "=== последние строки ==="
-            tail -40 /tmp/gradle.log
-            # публичная ссылка на диагностику (видна без просмотра логов)
-            DESC=$(head -c 100 "$OUT" | tr '\n' ' ' | sed 's/"/\x27/g')
+            cat "$GITHUB_WORKSPACE/gradle-error.txt"
+            DESC=$(tr '\n' ' ' < "$GITHUB_WORKSPACE/gradle-error.txt" | cut -c1-90 | sed 's/"/\x27/g')
             if [ -n "${GITHUB_TOKEN:-}" ]; then
-              curl -sS -X POST \
+              curl -sS -o /dev/null -X POST \
                 -H "Authorization: Bearer $GITHUB_TOKEN" \
                 -H "Accept: application/vnd.github+json" \
                 "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
-                -d "{\"state\":\"failure\",\"context\":\"gradle-error\",\"description\":\"${DESC:-see build log}\"}" > /dev/null || true
+                -d "{\"state\":\"failure\",\"context\":\"gradle-error\",\"description\":\"${DESC:-see build log}\"}" || true
             fi
             exit "$status"
           fi
