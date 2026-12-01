@@ -189,17 +189,21 @@ jobs:
           set -euo pipefail
           APK=$(find android/app/build/outputs/apk -path '*debug*' -name '*.apk' | head -1)
           if [ -z "$APK" ]; then echo "::warning::debug APK не найден, проверка пропущена"; exit 0; fi
-          echo "APK: $APK"
+          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
-          # строки ресурсов с квалификатором ru; если aapt2 не умеет — пробуем unzip
-          if "$AAPT2" dump strings --locales "$APK" 2>/dev/null | grep -q '^ru'; then
-            echo "OK: русская локаль есть в APK (aapt2)"
-          elif unzip -l "$APK" 2>/dev/null | grep -qi 'resources.arsc'; then
-            echo "OK: resources.arsc присутствует (упакованная локаль)"
-          else
-            echo "::error::не удалось подтвердить русскую локаль в APK"
+          echo "aapt2: $AAPT2"
+          "$AAPT2" dump resources "$APK" > "$RUNNER_TEMP/res.txt" 2>/dev/null || true
+          DEFAULT=$(grep -c '(default)' "$RUNNER_TEMP/res.txt" || true)
+          RU=$(grep -c '^\s*(ru)' "$RUNNER_TEMP/res.txt" || true)
+          echo "Строк с квалификатором (default): $DEFAULT"
+          echo "Строк с квалификатором (ru): $RU"
+          echo "Пример русских строк:"
+          grep -B1 '^\s*(ru)' "$RUNNER_TEMP/res.txt" | grep 'string/' | head -5 || true
+          if [ "$RU" -lt 300 ]; then
+            echo "::error::в APK только $RU русских строк (ожидалось >=300)"
             exit 1
           fi
+          echo "OK: русская локализация внутри APK — $RU строк"
 
       - name: Collect artifacts
         if: always()
