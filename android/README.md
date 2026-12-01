@@ -10,6 +10,30 @@ LibrePods *may* require root depending on your device/OS and what features you w
 > This workaround with Xposed is not guaranteed to work on all devices.
 
 
+## Building from source
+
+Requirements: JDK 21, Android SDK with `compileSdk 37`, NDK `30.0.14904198`.
+
+```bash
+cd android
+./gradlew assembleFossDebug        # -> app/build/outputs/apk/foss/debug/app-foss-debug.apk
+python3 ../scripts/check_translations.py   # check locale resources
+```
+
+Full instructions (Russian): [docs/BUILD-ru.md](../docs/BUILD-ru.md) ·
+English: [docs/BUILD.md](../docs/BUILD.md)
+
+## Translations
+
+The UI is localised in `app/src/main/res/values-<language>/strings.xml`.
+Currently available: `de`, `es`, `fr`, `it`, `pt`, `ru`, `tr`, `uk`, `vi`,
+`zh-rCN`, `zh-rTW`. Russian (`values-ru`) is complete.
+
+Add or update a language by copying `values/strings.xml`, translating the values
+and running `python3 scripts/check_translations.py` — it verifies that keys and
+`%s`/`%d` placeholders match the English source. Hard-coded strings are not
+allowed: use `stringResource(R.string.…)` in Compose and `getString(…)` elsewhere.
+
 ## Installation
 
 ### Google Play Store

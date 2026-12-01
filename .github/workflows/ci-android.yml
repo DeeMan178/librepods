@@ -7,9 +7,11 @@ on:
     paths:
       - 'android/**'
       - 'root-module-manual/**'
+      - 'scripts/**'
   pull_request:
     paths:
       - 'android/**'
+      - 'scripts/**'
   workflow_dispatch:
     inputs:
       branch:
@@ -43,6 +45,8 @@ jobs:
         run: yes | sdkmanager --licenses
       - name: Install NDK
         run: sdkmanager "ndk;30.0.14904198"
+      - name: Check translations
+        run: python3 scripts/check_translations.py
       - name: Create local.properties
         if: github.event_name != 'pull_request'
         run: |

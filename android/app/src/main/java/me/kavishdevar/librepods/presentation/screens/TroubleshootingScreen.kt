@@ -155,6 +155,25 @@ fun TroubleshootingScreen() {
     var instructionText by remember { mutableStateOf("") }
     val isDarkTheme = isSystemInDarkTheme()
 
+    val instructions0 = stringResource(R.string.troubleshooting_step_0)
+    val instructions1 = stringResource(R.string.troubleshooting_step_1)
+    val instructions2 = stringResource(R.string.troubleshooting_step_2)
+    val instructions3 = stringResource(R.string.troubleshooting_step_3)
+    val instructions4 = stringResource(R.string.troubleshooting_step_4)
+    val saveSuccess = stringResource(R.string.log_saved_successfully)
+    val saveFailed = stringResource(R.string.log_save_failed)
+    val totalLogs = stringResource(R.string.total_logs)
+    val logSaved = stringResource(R.string.log_saved)
+    val logCollectFailed = stringResource(R.string.error_collecting_logs)
+    val logCollectionStopped = stringResource(R.string.log_collection_stopped)
+    val shareTitle = stringResource(R.string.share_log_file)
+    val logFileDeleted = stringResource(R.string.log_file_deleted)
+    val logFileDeleteFailed = stringResource(R.string.log_file_delete_failed)
+    val deleteAllConfirmation = stringResource(R.string.delete_all_logs_confirmation)
+    val deletedLogs = stringResource(R.string.deleted_logs)
+    val deleteLogsFailed = stringResource(R.string.failed_to_delete_logs)
+    val errorLoadingLog = stringResource(R.string.error_loading_log_content)
+
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val logsDir = File(context.filesDir, "logs")
@@ -176,13 +195,13 @@ fun TroubleshootingScreen() {
                         outputStream.write(logContent.toByteArray())
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Log saved successfully", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, saveSuccess, Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
                         Toast.makeText(
                             context,
-                            "Failed to save log: ${e.localizedMessage}",
+                            String.format(saveFailed, e.localizedMessage ?: ""),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -193,11 +212,11 @@ fun TroubleshootingScreen() {
 
     LaunchedEffect(currentStep) {
         instructionText = when (currentStep) {
-            0 -> "First, let's ensure Xposed module is properly configured. Tap the button below to check Xposed scope settings."
-            1 -> "Please put your AirPods in the case and close it, so they disconnect completely."
-            2 -> "Preparing to collect logs... Please wait."
-            3 -> "Now, open the AirPods case and connect your AirPods. Logs are being collected. Connection will be detected automatically, or you can manually stop logging when you're done."
-            4 -> "Log collection complete! You can now save or share the logs."
+            0 -> instructions0
+            1 -> instructions1
+            2 -> instructions2
+            3 -> instructions3
+            4 -> instructions4
             else -> ""
         }
     }
@@ -276,7 +295,7 @@ fun TroubleshootingScreen() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Total Logs: ${savedLogs.size}",
+                            text = String.format(totalLogs, savedLogs.size),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium,
                             color = textColor
@@ -289,7 +308,7 @@ fun TroubleshootingScreen() {
                                     contentColor = MaterialTheme.colorScheme.error
                                 )
                             ) {
-                                Text("Delete All")
+                                Text(stringResource(R.string.delete_all))
                             }
                         }
                     }
@@ -329,7 +348,7 @@ fun TroubleshootingScreen() {
                             ) {
                                 Icon(
                                     Icons.Default.Delete,
-                                    contentDescription = "Delete",
+                                    contentDescription = stringResource(R.string.delete),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -423,7 +442,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Open Xposed Settings")
+                                    Text(stringResource(R.string.open_xposed_settings))
                                 }
                             }
 
@@ -480,7 +499,7 @@ fun TroubleshootingScreen() {
                                                         selectedLogFile = it
                                                         Toast.makeText(
                                                             context,
-                                                            "Log saved: ${it.name}",
+                                                            String.format(logSaved, it.name),
                                                             Toast.LENGTH_SHORT
                                                         ).show()
                                                     }
@@ -489,7 +508,7 @@ fun TroubleshootingScreen() {
                                                 withContext(Dispatchers.Main) {
                                                     Toast.makeText(
                                                         context,
-                                                        "Error collecting logs: ${e.message}",
+                                                        String.format(logCollectFailed, e.message ?: ""),
                                                         Toast.LENGTH_SHORT
                                                     ).show()
                                                     isCollectingLogs = false
@@ -505,7 +524,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Continue")
+                                    Text(stringResource(R.string.continue_label))
                                 }
                             }
 
@@ -521,7 +540,7 @@ fun TroubleshootingScreen() {
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     Text(
-                                        text = if (currentStep == 2) "Preparing..." else "Collecting logs...",
+                                        text = if (currentStep == 2) stringResource(R.string.preparing) else stringResource(R.string.collecting_logs),
                                         fontSize = 14.sp,
                                         color = textColor
                                     )
@@ -545,7 +564,7 @@ fun TroubleshootingScreen() {
                                                         isCollectingLogs = false
                                                         Toast.makeText(
                                                             context,
-                                                            "Log collection stopped",
+                                                            logCollectionStopped,
                                                             Toast.LENGTH_SHORT
                                                         ).show()
                                                     }
@@ -559,7 +578,7 @@ fun TroubleshootingScreen() {
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                         ) {
-                                            Text("Stop Collection")
+                                            Text(stringResource(R.string.stop_collection))
                                         }
                                     }
                                 }
@@ -590,7 +609,7 @@ fun TroubleshootingScreen() {
                                                 context.startActivity(
                                                     Intent.createChooser(
                                                         shareIntent,
-                                                        "Share log file"
+                                                        shareTitle
                                                     )
                                                 )
                                             }
@@ -604,10 +623,10 @@ fun TroubleshootingScreen() {
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Share,
-                                            contentDescription = "Share"
+                                            contentDescription = stringResource(R.string.share)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Share")
+                                        Text(stringResource(R.string.share))
                                     }
 
                                     Spacer(modifier = Modifier.width(16.dp))
@@ -629,10 +648,10 @@ fun TroubleshootingScreen() {
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_save),
-                                            contentDescription = "Save"
+                                            contentDescription = stringResource(R.string.save)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Save")
+                                        Text(stringResource(R.string.save))
                                     }
                                 }
 
@@ -650,7 +669,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Done")
+                                    Text(stringResource(R.string.done))
                                 }
                             }
                         }
@@ -661,9 +680,9 @@ fun TroubleshootingScreen() {
             if (showDeleteDialog && selectedLogFile != null) {
                 AlertDialog(
                     onDismissRequest = { showDeleteDialog = false },
-                    title = { Text("Delete Log File") },
+                    title = { Text(stringResource(R.string.delete_log_file)) },
                     text = {
-                        Text("Are you sure you want to delete this log file? This action cannot be undone.")
+                        Text(stringResource(R.string.delete_log_file_confirmation))
                     },
                     confirmButton = {
                         TextButton(
@@ -673,14 +692,14 @@ fun TroubleshootingScreen() {
                                         savedLogs.remove(file)
                                         Toast.makeText(
                                             context,
-                                            "Log file deleted",
+                                            logFileDeleted,
                                             Toast.LENGTH_SHORT
                                         )
                                             .show()
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "Failed to delete log file",
+                                            logFileDeleteFailed,
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -688,12 +707,12 @@ fun TroubleshootingScreen() {
                                 showDeleteDialog = false
                             }
                         ) {
-                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 )
@@ -702,9 +721,9 @@ fun TroubleshootingScreen() {
             if (showDeleteAllDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteAllDialog = false },
-                    title = { Text("Delete All Logs") },
+                    title = { Text(stringResource(R.string.delete_all_logs)) },
                     text = {
-                        Text("Are you sure you want to delete all log files? This action cannot be undone and will remove ${savedLogs.size} log files.")
+                        Text(String.format(deleteAllConfirmation, savedLogs.size))
                     },
                     confirmButton = {
                         TextButton(
@@ -721,13 +740,13 @@ fun TroubleshootingScreen() {
                                             savedLogs.clear()
                                             Toast.makeText(
                                                 context,
-                                                "Deleted $deletedCount log files",
+                                                String.format(deletedLogs, deletedCount),
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         } else {
                                             Toast.makeText(
                                                 context,
-                                                "Failed to delete log files",
+                                                deleteLogsFailed,
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
@@ -736,12 +755,12 @@ fun TroubleshootingScreen() {
                                 showDeleteAllDialog = false
                             }
                         ) {
-                            Text("Delete All", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.delete_all), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteAllDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 )
@@ -766,7 +785,7 @@ fun TroubleshootingScreen() {
                             logContent = try {
                                 selectedLogFile?.readText() ?: ""
                             } catch (e: Exception) {
-                                "Error loading log content: ${e.message}"
+                                String.format(errorLoadingLog, e.message ?: "")
                             }
                             isLoadingLogContent = false
                             logContentLoaded = true
@@ -786,7 +805,7 @@ fun TroubleshootingScreen() {
                             .padding(bottom = 12.dp),
                     ) {
                         Text(
-                            text = selectedLogFile?.name ?: "Log Content",
+                            text = selectedLogFile?.name ?: stringResource(R.string.log_content),
                             style = TextStyle(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 20.sp,
@@ -866,7 +885,7 @@ fun TroubleshootingScreen() {
                                     context.startActivity(
                                         Intent.createChooser(
                                             shareIntent,
-                                            "Share log file"
+                                            shareTitle
                                         )
                                     )
                                 }
@@ -880,10 +899,10 @@ fun TroubleshootingScreen() {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "Share"
+                                contentDescription = stringResource(R.string.share)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Share")
+                            Text(stringResource(R.string.share))
                         }
 
                         Button(
@@ -901,10 +920,10 @@ fun TroubleshootingScreen() {
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_save),
-                                contentDescription = "Save"
+                                contentDescription = stringResource(R.string.save)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Save")
+                            Text(stringResource(R.string.save))
                         }
                     }
                 }
