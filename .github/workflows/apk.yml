@@ -111,6 +111,43 @@ jobs:
             exit "$status"
           fi
 
+      - name: Publish diagnostics
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          REASON="$RUNNER_TEMP/reason.txt"
+          if [ -f android/gradle-error.txt ]; then
+            { echo "gradle failure on ${GITHUB_SHA}"; echo; tail -40 android/gradle-error.txt; } > "$REASON"
+          else
+            echo "no gradle-error.txt; see earlier step output" > "$REASON"
+          fi
+          echo "--- reason ---"
+          cat "$REASON"
+
+          # 1) файл в рабочей ветке, чтобы причина была доступна через api.github.com
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p ci-logs
+          cp "$REASON" ci-logs/last-failure.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci-logs/last-failure.txt
+          git commit -q -m "ci: diagnostics for ${GITHUB_SHA}" || true
+          git push -q origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::не удалось закоммитить диагностику"
+
+          # 2) дублируем на GitHub Pages (если он включён)
+          PUBLIC="$RUNNER_TEMP/public"
+          mkdir -p "$PUBLIC"
+          cp "$REASON" "$PUBLIC/last-failure.txt"
+          touch "$PUBLIC/.nojekyll"
+          cd "$PUBLIC"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "diagnostics"
+          git push -f -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages \
+            || echo "::warning::Pages-публикация не удалась"
+
       - name: Save Gradle diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
