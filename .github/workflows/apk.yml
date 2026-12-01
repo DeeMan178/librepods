@@ -91,16 +91,18 @@ jobs:
           ./gradlew assembleFossDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            grep -n -E 'What went wrong|error:|e: |Could not (resolve|find|determine)|FAILED|Caused by' /tmp/gradle.log | tail -40 > gradle-error.txt || true
+            OUT="$GITHUB_WORKSPACE/gradle-error.txt"
+            { echo "exit=$status"; grep -n -E 'What went wrong|error:|e: |Could not (resolve|find|determine)|FAILED|Caused by|Unsupported|No matching' /tmp/gradle.log | tail -60; } > "$OUT" || true
+            cp /tmp/gradle.log "$GITHUB_WORKSPACE/gradle-full.log" || true
             echo "=== причина (base64) ==="
-            base64 -w0 gradle-error.txt || true
+            base64 -w0 "$OUT" || true
             echo
             echo "=== причина ==="
-            cat gradle-error.txt
+            cat "$OUT"
             echo "=== последние строки ==="
             tail -40 /tmp/gradle.log
             # публичная ссылка на диагностику (видна без просмотра логов)
-            DESC=$(head -c 120 gradle-error.txt | tr '\n' ' ' | sed 's/"/\x27/g')
+            DESC=$(head -c 100 "$OUT" | tr '\n' ' ' | sed 's/"/\x27/g')
             if [ -n "${GITHUB_TOKEN:-}" ]; then
               curl -sS -X POST \
                 -H "Authorization: Bearer $GITHUB_TOKEN" \
@@ -118,11 +120,14 @@ jobs:
         run: |
           set +e
           REASON="$RUNNER_TEMP/reason.txt"
-          if [ -f android/gradle-error.txt ]; then
-            { echo "gradle failure on ${GITHUB_SHA}"; echo; tail -40 android/gradle-error.txt; } > "$REASON"
-          else
-            echo "no gradle-error.txt; see earlier step output" > "$REASON"
-          fi
+          {
+            echo "gradle failure on ${GITHUB_SHA}"
+            echo "===== gradle-error.txt ====="
+            cat "$GITHUB_WORKSPACE/gradle-error.txt" 2>/dev/null || echo "(нет файла)"
+            echo
+            echo "===== tail gradle-full.log ====="
+            tail -60 "$GITHUB_WORKSPACE/gradle-full.log" 2>/dev/null || echo "(нет файла)"
+          } > "$REASON"
           echo "--- reason ---"
           cat "$REASON"
 
@@ -154,8 +159,8 @@ jobs:
         with:
           name: gradle-log
           path: |
-            /tmp/gradle.log
-            android/gradle-error.txt
+            gradle-full.log
+            gradle-error.txt
           if-no-files-found: ignore
           retention-days: 7
 
