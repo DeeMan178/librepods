@@ -119,6 +119,12 @@ jobs:
             echo "===== gradle-error.txt ====="
             cat "$GITHUB_WORKSPACE/gradle-error.txt" 2>/dev/null || echo "(нет файла)"
             echo
+            echo "===== release-error.txt ====="
+            cat "$GITHUB_WORKSPACE/release-error.txt" 2>/dev/null || echo "(нет файла)"
+            echo
+            echo "===== tail release-full.log ====="
+            tail -40 "$GITHUB_WORKSPACE/release-full.log" 2>/dev/null || echo "(нет файла)"
+            echo
             echo "===== tail gradle-full.log ====="
             tail -60 "$GITHUB_WORKSPACE/gradle-full.log" 2>/dev/null || echo "(нет файла)"
           } > "$REASON"
@@ -154,13 +160,24 @@ jobs:
           name: gradle-log
           path: |
             gradle-full.log
+            release-full.log
             gradle-error.txt
+            release-error.txt
           if-no-files-found: ignore
           retention-days: 7
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleFossRelease --no-daemon --stacktrace
+        run: |
+          set +e
+          ./gradlew assembleFossRelease --no-daemon --stacktrace > "$RUNNER_TEMP/release.log" 2>&1
+          status=$?
+          tail -n 80 "$RUNNER_TEMP/release.log"
+          if [ "$status" -ne 0 ]; then
+            cp "$RUNNER_TEMP/release.log" "$GITHUB_WORKSPACE/release-full.log"
+            { echo "release exit=$status"; grep -nE 'What went wrong|error:|^e: |Could not |FAILED|Caused by|R8|missing' "$RUNNER_TEMP/release.log" | tail -80; } > "$GITHUB_WORKSPACE/release-error.txt"
+            exit "$status"
+          fi
 
       - name: Verify Russian locale is packaged
         run: |
