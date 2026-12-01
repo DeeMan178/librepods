@@ -22,6 +22,9 @@ KOTLIN_ROOT = Path(__file__).resolve().parent.parent / "android/app/src/main/jav
 
 STRING_RE = re.compile(r'<string\s+name="([^"]+)"([^>]*)>(.*?)</string>', re.S)
 ARG_RE = re.compile(r"%(?:\d+\$)?[sd]")
+# aapt2 падает с "Invalid unicode escape sequence", если встречает
+# неэкранированный апостроф: dall'ecosistema -> dall\'ecosistema
+UNESCAPED_APOS_RE = re.compile(r"(?<!\\)'")
 
 
 def load(path: Path) -> tuple[dict[str, str], set[str]]:
@@ -63,6 +66,11 @@ def main() -> int:
         missing = [k for k in base if k not in nontranslatable and k not in strings]
         extra = [k for k in strings if k not in base]
         bad_args = []
+        bad_apos = []
+        raw_strings = STRING_RE.findall(path.read_text(encoding="utf-8"))
+        for _name, _attrs, raw in raw_strings:
+            if UNESCAPED_APOS_RE.search(raw):
+                bad_apos.append(_name)
         for key, value in strings.items():
             if key not in base:
                 continue
@@ -72,7 +80,7 @@ def main() -> int:
         coverage = 100 * (len(base) - len(nontranslatable) - len(missing)) // max(
             1, len(base) - len(nontranslatable)
         )
-        status = "ok" if not missing and not bad_args else "проблемы"
+        status = "ok" if not missing and not bad_args and not bad_apos else "проблемы"
         print(f"\n{path.parent.name}: {len(strings)} строк, покрытие {coverage}% — {status}")
 
         if missing:
@@ -85,6 +93,10 @@ def main() -> int:
         if extra:
             print(f"  предупреждение: лишние ключи (нет в values): {', '.join(sorted(extra))}")
             warnings += 1
+        if bad_apos:
+            print(f"  ОШИБКА: неэкранированный апостроф (aapt2 упадёт): "
+                  f"{', '.join(sorted(bad_apos)[:10])}" + (" …" if len(bad_apos) > 10 else ""))
+            errors += 1
         if bad_args:
             print(f"  ОШИБКА: не совпадают подстановки %s/%d: {', '.join(sorted(bad_args))}")
             errors += 1
