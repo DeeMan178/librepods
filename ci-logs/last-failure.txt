@@ -1,36 +1,28 @@
-gradle failure on 86eb3945db3773f52234a1cf398cdf5ddf2b13a3
+gradle failure on 6add67473f77035938586c6c4dd55b8b0831f61a
 ===== gradle-error.txt =====
 exit=1
-64:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:42:8: Failed to flatten XML for resource 'adaptive_audio_description' with error: Invalid unicode escape sequence in string
-67:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:183:8: Failed to flatten XML for resource 'app_description' with error: Invalid unicode escape sequence in string
-70:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:174:8: Failed to flatten XML for resource 'camera_control_description' with error: Invalid unicode escape sequence in string
-73:/home/runner/.gradle/caches/9.4.1/transforms/e8bd3c366041fb289eb051cc1bc85b46/transformed/ui/res/values-it/values-it.xml:7:4: Failed to flatten XML for resource 'disconnect_when_not_wearing_description' with error: Invalid unicode escape sequence in string
-76:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:166:8: Failed to flatten XML for resource 'ear_detection' with error: Invalid unicode escape sequence in string
-79:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:168:8: Failed to flatten XML for resource 'enter_custom_camera_package' with error: Invalid unicode escape sequence in string
-82:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:200:8: Failed to flatten XML for resource 'hearing_aid_description' with error: Invalid unicode escape sequence in string
-85:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:185:8: Failed to flatten XML for resource 'hearing_protection' with error: Invalid unicode escape sequence in string
-88:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:161:8: Failed to flatten XML for resource 'hook_offset_reset_failure' with error: Invalid unicode escape sequence in string
-91:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:92:8: Failed to flatten XML for resource 'media_assist_description' with error: Invalid unicode escape sequence in string
-94:/home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml:339:65: Failed to flatten XML for resource 'noise_cancellation_single_airpod_description' with error: Invalid unicode escape sequence in string
-97:/home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml:345:51: Failed to flatten XML for resource 'off_listening_mode_description' with error: Invalid unicode escape sequence in string
-100:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:27:8: Failed to flatten XML for resource 'permissions_required' with error: Invalid unicode escape sequence in string
-103:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:37:8: Failed to flatten XML for resource 'reconnect_to_last_device' with error: Invalid unicode escape sequence in string
-106:/home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml:375:50: Failed to flatten XML for resource 'reset_hook_offset_description' with error: Invalid unicode escape sequence in string
-109:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:190:8: Failed to flatten XML for resource 'root_access_denied' with error: Invalid unicode escape sequence in string
-112:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:104:8: Failed to flatten XML for resource 'swipe_amplification_description' with error: Invalid unicode escape sequence in string
-115:/home/runner/.gradle/caches/9.4.1/transforms/e8bd3c366041fb289eb051cc1bc85b46/transformed/ui/res/values-it/values-it.xml:19:4: Failed to flatten XML for resource 'swipe_to_control_amplification' with error: Invalid unicode escape sequence in string
-118:/home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml:423:82: Failed to flatten XML for resource 'this_app_needs_root_access_to_hook_onto_the_bluetooth_library' with error: Invalid unicode escape sequence in string
-121:/home/runner/work/librepods/librepods/android/app/src/main/res/values-it/strings.xml:112:8: Failed to flatten XML for resource 'volume_control_description' with error: Invalid unicode escape sequence in string
-124:/home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml:445:46: Failed to flatten XML for resource 'workspace_use_description' with error: Invalid unicode escape sequence in string
-130:> Task :app:mergeFossDebugResources FAILED
-137:* What went wrong:
-182:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing com.android.build.gradle.internal.res.ResourceCompilerRunnable
-297:Caused by: com.android.aaptcompiler.ResourceCompilationException: Resource compilation failed (Failed to compile values resource file /home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml. Cause: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@40e8acff.,Can not extract resource from com.android.aaptcompiler.ParsedResource@9527578.,Can not extract resource from com.android.aaptcompiler.ParsedResource@5c3a9563.,Can not extract resource from com.android.aaptcompiler.ParsedResource@e7c8776.,Can not extract resource from com.android.aaptcompiler.ParsedResource@bf64d12.,Can not extract resource from com.android.aaptcompiler.ParsedResource@111510a1.,Can not extract resource from com.android.aaptcompiler.ParsedResource@190c1e6d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@73216d0d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@4a8620a6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@732fa14f.,Can not extract resource from com.android.aaptcompiler.ParsedResource@aa92631.,Can not extract resource from com.android.aaptcompiler.ParsedResource@72986b6c.,Can not extract resource from com.android.aaptcompiler.ParsedResource@960f689.,Can not extract resource from com.android.aaptcompiler.ParsedResource@74b0b33.,Can not extract resource from com.android.aaptcompiler.ParsedResource@44903d45.,Can not extract resource from com.android.aaptcompiler.ParsedResource@75e2fdb0.,Can not extract resource from com.android.aaptcompiler.ParsedResource@7b38893b.,Can not extract resource from com.android.aaptcompiler.ParsedResource@247517fc.,Can not extract resource from com.android.aaptcompiler.ParsedResource@61ca6c22.,Can not extract resource from com.android.aaptcompiler.ParsedResource@32712d6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@3c6922d8.). Check logs for more details.
-332:Caused by: com.android.aaptcompiler.ResourceCompilationException: Failed to compile values resource file /home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml
-339:Caused by: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@40e8acff.,Can not extract resource from com.android.aaptcompiler.ParsedResource@9527578.,Can not extract resource from com.android.aaptcompiler.ParsedResource@5c3a9563.,Can not extract resource from com.android.aaptcompiler.ParsedResource@e7c8776.,Can not extract resource from com.android.aaptcompiler.ParsedResource@bf64d12.,Can not extract resource from com.android.aaptcompiler.ParsedResource@111510a1.,Can not extract resource from com.android.aaptcompiler.ParsedResource@190c1e6d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@73216d0d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@4a8620a6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@732fa14f.,Can not extract resource from com.android.aaptcompiler.ParsedResource@aa92631.,Can not extract resource from com.android.aaptcompiler.ParsedResource@72986b6c.,Can not extract resource from com.android.aaptcompiler.ParsedResource@960f689.,Can not extract resource from com.android.aaptcompiler.ParsedResource@74b0b33.,Can not extract resource from com.android.aaptcompiler.ParsedResource@44903d45.,Can not extract resource from com.android.aaptcompiler.ParsedResource@75e2fdb0.,Can not extract resource from com.android.aaptcompiler.ParsedResource@7b38893b.,Can not extract resource from com.android.aaptcompiler.ParsedResource@247517fc.,Can not extract resource from com.android.aaptcompiler.ParsedResource@61ca6c22.,Can not extract resource from com.android.aaptcompiler.ParsedResource@32712d6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@3c6922d8.
-346:BUILD FAILED in 2m 20s
+120:e: file:///home/runner/work/librepods/librepods/android/app/src/main/java/me/kavishdevar/librepods/QuickSettingsDialogActivity.kt:617:74 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+122:> Task :app:compileFossDebugKotlin FAILED
+127:* What went wrong:
+172:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+287:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+322:BUILD FAILED in 2m 52s
 
 ===== tail gradle-full.log =====
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
@@ -39,11 +31,9 @@ exit=1
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
 	... 30 more
-Caused by: com.android.aaptcompiler.ResourceCompilationException: Resource compilation failed (Failed to compile values resource file /home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml. Cause: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@40e8acff.,Can not extract resource from com.android.aaptcompiler.ParsedResource@9527578.,Can not extract resource from com.android.aaptcompiler.ParsedResource@5c3a9563.,Can not extract resource from com.android.aaptcompiler.ParsedResource@e7c8776.,Can not extract resource from com.android.aaptcompiler.ParsedResource@bf64d12.,Can not extract resource from com.android.aaptcompiler.ParsedResource@111510a1.,Can not extract resource from com.android.aaptcompiler.ParsedResource@190c1e6d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@73216d0d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@4a8620a6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@732fa14f.,Can not extract resource from com.android.aaptcompiler.ParsedResource@aa92631.,Can not extract resource from com.android.aaptcompiler.ParsedResource@72986b6c.,Can not extract resource from com.android.aaptcompiler.ParsedResource@960f689.,Can not extract resource from com.android.aaptcompiler.ParsedResource@74b0b33.,Can not extract resource from com.android.aaptcompiler.ParsedResource@44903d45.,Can not extract resource from com.android.aaptcompiler.ParsedResource@75e2fdb0.,Can not extract resource from com.android.aaptcompiler.ParsedResource@7b38893b.,Can not extract resource from com.android.aaptcompiler.ParsedResource@247517fc.,Can not extract resource from com.android.aaptcompiler.ParsedResource@61ca6c22.,Can not extract resource from com.android.aaptcompiler.ParsedResource@32712d6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@3c6922d8.). Check logs for more details.
-	at com.android.aaptcompiler.ResourceCompiler.compileResource(ResourceCompiler.kt:120)
-	at com.android.build.gradle.internal.res.ResourceCompilerRunnable$Companion.compileSingleResource(ResourceCompilerRunnable.kt:33)
-	at com.android.build.gradle.internal.res.ResourceCompilerRunnable.run(ResourceCompilerRunnable.kt:13)
-	at com.android.build.gradle.internal.profile.ProfileAwareWorkAction.execute(ProfileAwareWorkAction.kt:66)
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:295)
 	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
@@ -74,20 +64,8 @@ Caused by: com.android.aaptcompiler.ResourceCompilationException: Resource compi
 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
 	... 2 more
-Caused by: com.android.aaptcompiler.ResourceCompilationException: Failed to compile values resource file /home/runner/work/librepods/librepods/android/app/build/intermediates/incremental/fossDebug/mergeFossDebugResources/merged.dir/values-it/values-it.xml
-	at com.android.aaptcompiler.ResourceCompiler.compileTable(ResourceCompiler.kt:179)
-	at com.android.aaptcompiler.ResourceCompiler.access$compileTable(ResourceCompiler.kt:1)
-	at com.android.aaptcompiler.ResourceCompiler$getCompileMethod$1.invoke(ResourceCompiler.kt:130)
-	at com.android.aaptcompiler.ResourceCompiler$getCompileMethod$1.invoke(ResourceCompiler.kt:130)
-	at com.android.aaptcompiler.ResourceCompiler.compileResource(ResourceCompiler.kt:116)
-	... 34 more
-Caused by: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@40e8acff.,Can not extract resource from com.android.aaptcompiler.ParsedResource@9527578.,Can not extract resource from com.android.aaptcompiler.ParsedResource@5c3a9563.,Can not extract resource from com.android.aaptcompiler.ParsedResource@e7c8776.,Can not extract resource from com.android.aaptcompiler.ParsedResource@bf64d12.,Can not extract resource from com.android.aaptcompiler.ParsedResource@111510a1.,Can not extract resource from com.android.aaptcompiler.ParsedResource@190c1e6d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@73216d0d.,Can not extract resource from com.android.aaptcompiler.ParsedResource@4a8620a6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@732fa14f.,Can not extract resource from com.android.aaptcompiler.ParsedResource@aa92631.,Can not extract resource from com.android.aaptcompiler.ParsedResource@72986b6c.,Can not extract resource from com.android.aaptcompiler.ParsedResource@960f689.,Can not extract resource from com.android.aaptcompiler.ParsedResource@74b0b33.,Can not extract resource from com.android.aaptcompiler.ParsedResource@44903d45.,Can not extract resource from com.android.aaptcompiler.ParsedResource@75e2fdb0.,Can not extract resource from com.android.aaptcompiler.ParsedResource@7b38893b.,Can not extract resource from com.android.aaptcompiler.ParsedResource@247517fc.,Can not extract resource from com.android.aaptcompiler.ParsedResource@61ca6c22.,Can not extract resource from com.android.aaptcompiler.ParsedResource@32712d6.,Can not extract resource from com.android.aaptcompiler.ParsedResource@3c6922d8.
-	at com.android.aaptcompiler.TableExtractor.extractResourceValues(TableExtractor.kt:248)
-	at com.android.aaptcompiler.TableExtractor.extract(TableExtractor.kt:162)
-	at com.android.aaptcompiler.ResourceCompiler.compileTable(ResourceCompiler.kt:175)
-	... 38 more
 
 
-BUILD FAILED in 2m 20s
-23 actionable tasks: 23 executed
+BUILD FAILED in 2m 52s
+44 actionable tasks: 44 executed
 Configuration cache entry stored.
