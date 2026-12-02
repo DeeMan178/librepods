@@ -1,0 +1,120 @@
+name: Build Wear APK
+
+# Отдельная сборка приложения для часов (Samsung Galaxy Watch и другие Wear OS).
+# Запускается вручную: Actions -> Build Wear APK -> Run workflow.
+# Или автоматически при изменениях в android/wear/.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'android/wear/**'
+      - '.github/workflows/wear.yml'
+
+concurrency:
+  group: build-wear-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Wear OS APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK
+        run: |
+          set -eo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          cd "$SDK/cmdline-tools"
+          curl -fsSL -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest
+          rm tools.zip
+
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          PATH="$SDK/cmdline-tools/latest/bin:$PATH"
+
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+          for pkg in "platform-tools" "platforms;android-36" "build-tools;36.0.0"; do
+            echo "::group::sdkmanager \"$pkg\""
+            if sdkmanager "$pkg"; then
+              echo "установлено: $pkg"
+            else
+              echo "::warning::sdkmanager не смог поставить $pkg — AGP попробует сам"
+            fi
+            echo "::endgroup::"
+          done
+
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Build wear APK
+        working-directory: android
+        run: |
+          set +e
+          ./gradlew :wear:assembleDebug --no-daemon --stacktrace > "$RUNNER_TEMP/wear.log" 2>&1
+          status=$?
+          tail -n 60 "$RUNNER_TEMP/wear.log"
+          if [ "$status" -ne 0 ]; then
+            echo "===== причина ====="
+            grep -nE "What went wrong|error:|^e: |Could not |FAILED|Caused by|Unresolved|Unsupported" "$RUNNER_TEMP/wear.log" | tail -40
+            exit "$status"
+          fi
+
+      - name: Collect APK
+        if: always()
+        run: |
+          mkdir -p wear-out
+          find android/wear/build/outputs/apk -name "*.apk" -exec cp {} wear-out/ \; 2>/dev/null || true
+          ls -la wear-out
+          if ! ls wear-out/*.apk >/dev/null 2>&1; then
+            echo "::error::APK для часов не собрался"
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          APK=$(ls wear-out/*.apk 2>/dev/null | head -1)
+          if [ -z "$APK" ]; then echo "APK нет — релиз пропущен"; exit 0; fi
+          TAG="wear-${GITHUB_RUN_NUMBER}"
+          cp "$APK" "LibrePods-ANC-watch.apk"
+          gh release create "$TAG" "LibrePods-ANC-watch.apk" \
+            --title "LibrePods ANC для часов (сборка ${GITHUB_RUN_NUMBER})" \
+            --notes "Приложение для Wear OS: одна кнопка «Включить шумодав». Работает с AirPods и их копиями (в т.ч. Airoha 1571AM). Установка: см. инструкцию в описании релиза." \
+            --repo "$GITHUB_REPOSITORY" || echo "релиз не создан"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | "Скачать: \(.browser_download_url)"' 2>/dev/null
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibrePods-Wear-APK
+          path: wear-out/*.apk
+          if-no-files-found: warn

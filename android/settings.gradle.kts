@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LibrePods"
 include(":app")
+include(":wear")
