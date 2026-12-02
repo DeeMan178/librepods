@@ -114,23 +114,23 @@ jobs:
           ./gradlew :wear:assembleDebug --no-daemon > "$RUNNER_TEMP/wear.log" 2>&1
           status=$?
           tail -n 40 "$RUNNER_TEMP/wear.log"
-          if [ "$status" -ne 0 ]; then
-            echo "===== причина (wear) ====="
-            grep -nE "What went wrong|error:|^e: |Could not |FAILED|Caused by|Unresolved" "$RUNNER_TEMP/wear.log" | tail -30
-            echo "wear-status=failed" >> "$GITHUB_ENV"
-            exit 0
-          fi
-          echo "wear-status=ok" >> "$GITHUB_ENV"
           mkdir -p "$GITHUB_WORKSPACE/ci-logs"
+          DIAG="$GITHUB_WORKSPACE/ci-logs/wear-diag.txt"
           {
+            echo "exit=$status"
             echo "=== все apk в android ==="
             find "$GITHUB_WORKSPACE/android" -name "*.apk" 2>/dev/null
-            echo "=== структура wear/build ==="
-            ls -R "$GITHUB_WORKSPACE/android/wear/build" 2>/dev/null | head -40
-            echo "=== buildDir wear ==="
-            grep -rn "buildDir\|buildDirectory" "$GITHUB_WORKSPACE/android/wear" 2>/dev/null | head
-          } > "$GITHUB_WORKSPACE/ci-logs/wear-diag.txt" 2>&1
-          cat "$GITHUB_WORKSPACE/ci-logs/wear-diag.txt"
+            echo "=== структура wear/build (2 уровня) ==="
+            find "$GITHUB_WORKSPACE/android/wear/build" -maxdepth 2 2>/dev/null | head -40
+            echo "=== tail лога ==="
+            tail -25 "$RUNNER_TEMP/wear.log"
+          } > "$DIAG" 2>&1
+          cat "$DIAG"
+          if [ "$status" -ne 0 ]; then
+            echo "wear-status=failed" >> "$GITHUB_ENV"
+          else
+            echo "wear-status=ok" >> "$GITHUB_ENV"
+          fi
 
       - name: Commit wear diagnostics
         if: always()
