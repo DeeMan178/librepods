@@ -121,6 +121,9 @@ jobs:
             exit 0
           fi
           echo "wear-status=ok" >> "$GITHUB_ENV"
+          echo "===== где лежит wear apk ====="
+          find . -path ./app -prune -o -name "*.apk" -print 2>/dev/null | head -20
+          ls -la wear/build/outputs/apk/debug/ 2>/dev/null || echo "(нет wear/build/outputs/apk/debug)"
 
       - name: Publish diagnostics
         if: failure()
