@@ -225,15 +225,19 @@ jobs:
 
       - name: Collect artifacts
         if: always()
+        shell: bash
         run: |
+          set -eo pipefail
           mkdir -p out
-          found=0
-          for f in $(find android/app/build/outputs/apk android/wear/build/outputs/apk -name "*.apk" 2>/dev/null); do
+          for dir in android/app/build/outputs/apk android/wear/build/outputs/apk; do
+            [ -d "$dir" ] || continue
+            find "$dir" -name "*.apk" 2>/dev/null
+          done | while read -r f; do
             echo "найден: $f"
             cp "$f" out/
-            found=$((found+1))
           done
           ls -la out || true
+          found=$(ls out/*.apk 2>/dev/null | wc -l)
           echo "APK найдено: $found"
           if [ "$found" -eq 0 ]; then
             echo "::error::APK не собрался"
