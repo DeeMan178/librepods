@@ -239,6 +239,10 @@ jobs:
           ls -la out || true
           found=$(ls out/*.apk 2>/dev/null | wc -l)
           echo "APK найдено: $found"
+          echo "############ ВСЕ APK НА ДИСКЕ ############"
+          find android -name "*.apk" 2>/dev/null || echo "(find не нашёл ничего)"
+          echo "############ wear/build ############"
+          ls -R android/wear/build 2>/dev/null | head -30 || echo "(нет android/wear/build)"
           if [ "$found" -eq 0 ]; then
             echo "::error::APK не собрался"
             exit 1
