@@ -1,0 +1,70 @@
+exit=1
+=== все apk в android ===
+/home/runner/work/librepods/librepods/android/app/build/outputs/apk/foss/debug/app-foss-debug.apk
+=== структура wear/build (2 уровня) ===
+/home/runner/work/librepods/librepods/android/wear/build
+/home/runner/work/librepods/librepods/android/wear/build/outputs
+/home/runner/work/librepods/librepods/android/wear/build/outputs/logs
+/home/runner/work/librepods/librepods/android/wear/build/kotlin
+/home/runner/work/librepods/librepods/android/wear/build/kotlin/compileDebugKotlin
+/home/runner/work/librepods/librepods/android/wear/build/generated
+/home/runner/work/librepods/librepods/android/wear/build/generated/res
+/home/runner/work/librepods/librepods/android/wear/build/generated/updated_navigation_xml
+/home/runner/work/librepods/librepods/android/wear/build/intermediates
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_test_only_native_libs
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/validate_signing_config
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/stable_resource_ids_file
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/data_binding_layout_info_type_merge
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compatible_screen_manifest
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/android_res_source_set_path_map
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_res_blame_folder
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/stripped_native_libs
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/assets
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compressed_assets
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/packaged_manifests
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/global_synthetics_file_lib
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/built_in_kotlinc
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compiled_navigation_res
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/dex
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/aar_metadata_check
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/app_metadata
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/external_file_lib_dex_archives
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/navigation_json
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/linked_resources_binary_format
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_manifests
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compile_r_class_jar
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compile_and_runtime_r_class_jar
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/compile_symbol_list
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/nested_resources_validation_report
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/duplicate_classes_check
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_native_libs
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_res
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/packaged_res
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/manifest_merge_blame_file
+/home/runner/work/librepods/librepods/android/wear/build/intermediates/global_synthetics_dex
+=== tail лога ===
+> Task :wear:mergeDebugNativeLibs
+> Task :wear:stripDebugDebugSymbols
+
+> Task :wear:compileDebugKotlin
+e: file:///home/runner/work/librepods/librepods/android/wear/src/main/java/me/kavishdevar/librepods/wear/MainActivity.kt:129:9 No parameter with name 'contentPadding' found.
+
+> Task :wear:compileDebugKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796245031465.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':wear:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 20s
+38 actionable tasks: 36 executed, 2 from cache
+Configuration cache entry stored.
