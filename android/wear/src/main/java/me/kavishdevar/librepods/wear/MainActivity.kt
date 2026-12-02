@@ -30,6 +30,11 @@ import me.kavishdevar.librepods.wear.aap.enableAnc
 
 class MainActivity : ComponentActivity() {
 
+    init {
+        // Снимает запрет на скрытые API (нужен для L2CAP-канала к наушникам).
+        System.loadLibrary("wear_anc_hook")
+    }
+
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             // После выдачи прав просто перерисуем экран.
