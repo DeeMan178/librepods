@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -125,8 +124,7 @@ private fun ModeButton(
         colors = ButtonDefaults.buttonColors(
             backgroundColor = if (selected) Color(0xFF2E7D32) else Color(0xFF1E1E1E),
             contentColor = if (selected) Color.White else Color(0xFFBDBDBD)
-        ),
-        contentPadding = PaddingValues(0.dp)
+        )
     ) {
         Text(
             text = label,
