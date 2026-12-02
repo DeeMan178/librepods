@@ -44,16 +44,16 @@ exit=0
 /home/runner/work/librepods/librepods/android/wear/build/intermediates/merged_manifests
 /home/runner/work/librepods/librepods/android/wear/build/intermediates/compile_r_class_jar
 === tail лога ===
-> Task :wear:configureCMakeDebug[x86]
 > Task :wear:buildCMakeDebug[x86]
-> Task :wear:mergeDebugJniLibFolders
 > Task :wear:configureCMakeDebug[x86_64]
+> Task :wear:buildCMakeDebug[x86_64]
+> Task :wear:mergeDebugJniLibFolders
+> Task :wear:processDebugResources
+> Task :wear:mergeDebugNativeLibs
 > Task :wear:validateSigningDebug
 > Task :wear:writeDebugAppMetadata
-> Task :wear:writeDebugSigningConfigVersions
-> Task :wear:buildCMakeDebug[x86_64]
-> Task :wear:mergeDebugNativeLibs
 > Task :wear:stripDebugDebugSymbols
+> Task :wear:writeDebugSigningConfigVersions
 > Task :wear:mergeExtDexDebug
 > Task :wear:compileDebugKotlin
 > Task :wear:compileDebugJavaWithJavac NO-SOURCE
@@ -64,8 +64,8 @@ exit=0
 > Task :wear:packageDebug
 > Task :wear:assembleDebug
 > Task :wear:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796245594387.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796246905626.json
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 59s
 44 actionable tasks: 42 executed, 2 from cache
 Configuration cache entry stored.
