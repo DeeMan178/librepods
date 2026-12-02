@@ -107,6 +107,21 @@ jobs:
             exit "$status"
           fi
 
+      - name: Build Wear OS APK
+        working-directory: android
+        run: |
+          set +e
+          ./gradlew :wear:assembleDebug --no-daemon > "$RUNNER_TEMP/wear.log" 2>&1
+          status=$?
+          tail -n 40 "$RUNNER_TEMP/wear.log"
+          if [ "$status" -ne 0 ]; then
+            echo "===== причина (wear) ====="
+            grep -nE "What went wrong|error:|^e: |Could not |FAILED|Caused by|Unresolved" "$RUNNER_TEMP/wear.log" | tail -30
+            echo "wear-status=failed" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "wear-status=ok" >> "$GITHUB_ENV"
+
       - name: Publish diagnostics
         if: failure()
         env:
@@ -210,7 +225,7 @@ jobs:
         run: |
           mkdir -p out
           found=0
-          for f in $(find android/app/build/outputs/apk -name "*.apk" 2>/dev/null); do
+          for f in $(find android/app/build/outputs/apk android/wear/build/outputs/apk -name "*.apk" 2>/dev/null); do
             echo "найден: $f"
             cp "$f" out/
             found=$((found+1))
@@ -241,7 +256,10 @@ jobs:
           if [ -z "$APK" ] || [ ! -f "$APK" ]; then echo "APK нет — релиз пропущен"; exit 0; fi
           TAG="apk-${GITHUB_RUN_NUMBER}"
           cp "$APK" "LibrePods-debug.apk"
-          gh release create "$TAG" "LibrePods-debug.apk" \
+          WEAR=$(ls out/*wear*.apk 2>/dev/null | head -1)
+          ASSETS="LibrePods-debug.apk"
+          if [ -n "$WEAR" ]; then cp "$WEAR" "LibrePods-ANC-watch.apk"; ASSETS="$ASSETS LibrePods-ANC-watch.apk"; fi
+          gh release create "$TAG" $ASSETS \
             --title "LibrePods APK (сборка ${GITHUB_RUN_NUMBER})" \
             --notes "Готовый debug APK с русской локализацией. Установка: скачать LibrePods-debug.apk и открыть на телефоне." \
             --repo "$GITHUB_REPOSITORY" || echo "релиз не создан"
