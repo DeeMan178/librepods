@@ -44,3 +44,4 @@ python3 scripts/check_translations.py --strict # also fails on incomplete transl
 Run it after editing any `values-*/strings.xml`. It reports missing keys,
 mismatched `%s`/`%d` placeholders, invalid `value-<lang>` directory names and
 `R.string.*` references that do not exist.
+# touch
